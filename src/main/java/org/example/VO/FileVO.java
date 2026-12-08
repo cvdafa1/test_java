@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class FileVO {
+    private Long id;
     private String fileName;
     private LocalDateTime CreateTime;
     private String originalName;

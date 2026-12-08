@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.Collection;
 
-public interface UploadFileRepository extends JpaRepository<UploadFile, String>, JpaSpecificationExecutor<UploadFile> {
+public interface UploadFileRepository extends JpaRepository<UploadFile, Long>, JpaSpecificationExecutor<UploadFile> {
     UploadFile findByFileName(String fileName);
 
 }

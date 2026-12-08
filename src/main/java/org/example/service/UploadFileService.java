@@ -2,6 +2,7 @@ package org.example.service;
 
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
+import org.example.DTO.FilePageQuery;
 import org.example.Repository.UploadFileRepository;
 import org.example.VO.FileVO;
 import org.example.config.AppProperties;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 import lombok.extern.slf4j.Slf4j;
 import java.io.File;
@@ -32,6 +34,7 @@ public class UploadFileService {
             return null;
         }
         return FileVO.builder()
+                .id(e.getId())
                 .fileName(e.getFileName())
                 .CreateTime(e.getCreateTime())
                 .originalName(e.getOriginalName())
@@ -74,7 +77,7 @@ public class UploadFileService {
         return result;
     }
 
-    public UploadFile getById(String fileid) {
+    public UploadFile getById(Long fileid) {
         return uploadFileRepository.findById(fileid).orElse(null);
     }
 
@@ -92,30 +95,31 @@ public class UploadFileService {
 //                .toList();
 //    }
 
-    public Page<FileVO> getFileList(Pageable pageable, String fileName) {
+    public Page<FileVO> getFileList(FilePageQuery q) {
+        Pageable pageable = q.toPageable();          // ← 一行搞定校验 + 分页
+
         Specification<UploadFile> spec = (root, query, cb) -> {
-            ArrayList<Predicate> predicates = new ArrayList<>();
+            List<Predicate> predicates = new ArrayList<>();
 
-            // 用户名搜索
-            if (fileName != null && !fileName.isEmpty()) {
-                predicates.add(cb.like(root.get("fileName"), "%" + fileName + "%"));
+            if (StringUtils.hasText(q.getFileName())) {
+                predicates.add(cb.like(root.get("fileName"),
+                        "%" + q.getFileName().trim() + "%"));
             }
+            if (StringUtils.hasText(q.getOriginalName())) {
+                predicates.add(cb.like(root.get("originalName"),
+                        "%" + q.getOriginalName().trim() + "%"));
+            }
+            // 以后加筛选：照上面格式加 if 块即可
 
-            // 状态搜索
-//            if (status != null && !status.isEmpty()) {
-//                predicates.add(cb.equal(root.get("status"), status));
-//            }
-
-
-            return cb.and(predicates.toArray(new Predicate[0]));
+            return predicates.isEmpty()
+                    ? cb.conjunction()
+                    : cb.and(predicates.toArray(new Predicate[0]));
         };
 
-
-        return uploadFileRepository.findAll(spec, pageable).map(this::toVO);   // 每个实体 → 转成 VO
-
+        return uploadFileRepository.findAll(spec, pageable).map(this::toVO);
     }
 
-    public FileVO getFile(String fileId) {
+    public FileVO getFile(Long fileId) {
         UploadFile entity = uploadFileRepository.findById(fileId).orElse(null );
         return toVO(entity);
     }
@@ -124,7 +128,7 @@ public class UploadFileService {
         UploadFile entity = UploadFile.builder()
                 .fileName((String) info.get("fileName"))
                 .filePath(appProperties.getUploadDir() + info.get("fileName"))
-                .CreateTime(LocalDateTime.now())
+                .createTime(LocalDateTime.now())
                 .originalName((String) info.get("originalName"))
                 .build();
         return uploadFileRepository.save(entity);
@@ -143,7 +147,7 @@ public class UploadFileService {
                 .id((Long) info.get("fileId"))
                 .fileName((String) info.get("fileName"))
                 .filePath(appProperties.getUploadDir() + info.get("fileName"))
-                .CreateTime(LocalDateTime.now())
+                .createTime(LocalDateTime.now())
                 .originalName(info.get("originalName").toString())
                 .build();
         return uploadFileRepository.save(entity);
@@ -157,7 +161,7 @@ public class UploadFileService {
             UploadFile entity = UploadFile.builder()
                     .fileName((String) info.get("fileName"))
                     .filePath(appProperties.getUploadDir() + info.get("fileName"))
-                    .CreateTime(LocalDateTime.now())
+                    .createTime(LocalDateTime.now())
                     .originalName(info.get("originalName").toString())
                     .build();
             list.add(entity);

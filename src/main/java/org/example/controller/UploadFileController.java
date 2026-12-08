@@ -5,14 +5,18 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.DTO.FilePageQuery;
 import org.example.VO.FileVO;
 import org.example.entity.UploadFile;
 import org.example.response.Result;
 import org.example.service.UploadFileService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.SortDefault;
 import org.springframework.http.MediaType;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -33,7 +37,7 @@ public class UploadFileController {
     @Operation(summary = "更新文件", description = "form-data，key 为 file")
     public Result<Map<String, Object>> update(@PathVariable Long fileId, @RequestParam("file") @Parameter(description = "上传的文件") MultipartFile file) {
         try {
-            UploadFile old = uploadFileService.getById(String.valueOf(fileId));
+            UploadFile old = uploadFileService.getById(fileId);
             if (old == null) {
                 return Result.error("文件不存在");
             }
@@ -68,9 +72,8 @@ public class UploadFileController {
 
     @GetMapping(value = "/file")
     @Operation(summary = "查询文件列表", description = "json")
-    public Result<Page<FileVO>> getFile(@PageableDefault() Pageable pageable,
-                                             @RequestParam(value = "fileName", required = false) String fileName) {
-        Page<FileVO> result =  uploadFileService.getFileList(pageable, fileName);
+    public Result<Page<FileVO>> getFile(@Validated FilePageQuery query) {
+        Page<FileVO> result =  uploadFileService.getFileList(query);
         return Result.success(result);
 
     }
@@ -78,7 +81,7 @@ public class UploadFileController {
     @GetMapping(value = "/file/{fileId}")
     @Operation(summary = "根据id查文件", description = "json")
     public Result<FileVO> get_file_by_id(@PathVariable Long fileId) {
-        FileVO result =  uploadFileService.getFile(String.valueOf(fileId));
+        FileVO result =  uploadFileService.getFile(fileId);
         if (result == null) {
             return Result.error(404,"文件不存在");
         }

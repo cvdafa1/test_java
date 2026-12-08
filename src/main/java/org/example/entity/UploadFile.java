@@ -24,6 +24,6 @@ public class UploadFile {
     private Long id;
     private String fileName;
     private String filePath;
-    private LocalDateTime  CreateTime;
+    private LocalDateTime  createTime;
     private String originalName;
 }
