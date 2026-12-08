@@ -43,6 +43,9 @@ public class SysUserService {
                 .build();
     }
 
+    public User getUserByUsername(String username) {
+        return sysUserRepository.findByusername(username);
+    }
 
 
     public Page<UserVO> getUserList(UserPageQuery q) {
