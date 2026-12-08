@@ -1,0 +1,30 @@
+server:
+  port: 8099                     # 端口号
+  servlet:
+    context-path: /api           # 统一前缀，访问时变成 /api/hello
+
+spring:
+  application:
+    name: hello-boot # 应用名
+  servlet:
+    multipart:
+      enabled: true              # 开启上传（默认就是 true，可省略）
+      max-file-size: 10MB        # 单个文件最大
+      max-request-size: 100MB    # 单次请求总大小（多文件时所有文件加起来）
+  datasource:
+    url: jdbc:postgresql://localhost:5432/testadmin
+    username: postgres
+    password: postgres
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update      # 自动建表/改表（开发用 update，生产用 validate）
+    properties:
+      hibernate.format_sql: true
+
+# 自定义配置（可选）
+app:
+  name: HelloBoot
+  version: 1.0.0
+  upload-dir: "D:/upload/"
+
