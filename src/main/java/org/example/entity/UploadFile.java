@@ -22,6 +22,7 @@ public class UploadFile {
     @Id
     @GeneratedValue (strategy = GenerationType.IDENTITY)
     private Long id;
+    private String userId;
     private String fileName;
     private String filePath;
     private LocalDateTime  createTime;
