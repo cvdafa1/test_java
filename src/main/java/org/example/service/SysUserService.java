@@ -88,6 +88,24 @@ public class SysUserService {
         // 保存用户基本信息
         return sysUserRepository.save(user);
     }
+
+    @Transactional(rollbackFor = Exception.class)
+    public User updateUser(User user) {
+        // 判断用户是否存在
+        User existingUser = sysUserRepository.findByusername(user.getUsername());
+        if (existingUser == null) {
+            throw new BusinessException("用户不存在");
+        }
+        user.setId(existingUser.getId());
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        return sysUserRepository.save(user);
+
+    }
+
+
+    public void deleteUser(List<Long> userlist) {
+        sysUserRepository.deleteAllById(userlist);
+    }
 }
 
 

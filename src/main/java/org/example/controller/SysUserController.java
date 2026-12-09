@@ -13,6 +13,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 
 @Slf4j
 @RequiredArgsConstructor
@@ -36,6 +38,22 @@ public class SysUserController {
     public Result<User>createUser(@RequestBody User user) {
         User result =  sysUserService.saveUser(user);
         return Result.success(result);
+
+    }
+
+    @PutMapping(value = "/user")
+    @Operation(summary = "更新用户", description = "")
+    public Result<User> updateUser(@RequestBody User user) {
+        User result =  sysUserService.updateUser(user);
+        return Result.success(result);
+
+    }
+
+    @DeleteMapping(value = "/user")
+    @Operation(summary = "删除用户", description = "")
+    public Result<User> delUser(@RequestBody List<Long> userlist) {
+        sysUserService.deleteUser(userlist);
+        return Result.success("删除成功");
 
     }
 }
