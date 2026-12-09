@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -48,7 +49,7 @@ public class AuthController {
         // 3. 生成 Token 并返回
         String token = jwtUtils.generateToken(username);
         // 存储token
-        redisUtils.set("username_"+ user.getId(),  token);
+        redisUtils.set("auth:token:"+ user.getUsername(),  token, 3600, TimeUnit.SECONDS);
         Map<String, String> response = new HashMap<>();
         response.put("token", token);
         return Result.success(response, "登陆成功");
