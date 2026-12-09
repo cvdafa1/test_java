@@ -2,11 +2,13 @@ package org.example.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.DTO.UserCreateDTO;
 import org.example.DTO.UserPageQuery;
+import org.example.DTO.UserUpdateDTO;
 import org.example.VO.UserVO;
-import org.example.entity.User;
 import org.example.response.Result;
 import org.example.service.SysUserService;
 import org.springframework.data.domain.Page;
@@ -35,23 +37,23 @@ public class SysUserController {
 
     @PostMapping(value = "/user")
     @Operation(summary = "新增用户", description = "")
-    public Result<User>createUser(@RequestBody User user) {
-        User result =  sysUserService.saveUser(user);
-        return Result.success(result);
+    public Result<UserVO> createUser(@RequestBody @Valid UserCreateDTO dto) {
+        UserVO result = sysUserService.saveUser(dto);
+        return Result.success(result, "新增成功");
 
     }
 
     @PutMapping(value = "/user")
-    @Operation(summary = "更新用户", description = "")
-    public Result<User> updateUser(@RequestBody User user) {
-        User result =  sysUserService.updateUser(user);
-        return Result.success(result);
+    @Operation(summary = "更新用户", description = "password 不传则不修改密码")
+    public Result<UserVO> updateUser(@RequestBody @Valid UserUpdateDTO dto) {
+        UserVO result = sysUserService.updateUser(dto);
+        return Result.success(result, "更新成功");
 
     }
 
     @DeleteMapping(value = "/user")
     @Operation(summary = "删除用户", description = "")
-    public Result<User> delUser(@RequestBody List<Long> userlist) {
+    public Result<Void> delUser(@RequestBody List<Long> userlist) {
         sysUserService.deleteUser(userlist);
         return Result.success("删除成功");
 

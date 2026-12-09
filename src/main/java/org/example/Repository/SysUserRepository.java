@@ -6,4 +6,6 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 public interface SysUserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
     User findByusername(String username);
+
+    boolean existsByUserNo(String userNo);
 }
