@@ -1,6 +1,7 @@
 package org.example.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.Repository.SysUserRepository;
@@ -53,6 +54,30 @@ public class AuthController {
         Map<String, String> response = new HashMap<>();
         response.put("token", token);
         return Result.success(response, "登陆成功");
+    }
+
+    /**
+     * 用户登出
+     *
+     * @return 登出结果
+     */
+    @PostMapping("/logout")
+    public Result<Void> logout(HttpServletRequest request) {
+        // 从请求头中获取Authorization
+        String authorizationHeader = request.getHeader("Authorization");
+        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
+            String token = authorizationHeader.substring(7);
+            try {
+                // 获取token中的用户
+                String username = jwtUtils.getUsernameFromToken(token);
+                // 从Redis中删除token
+                String redisKey = "auth:token:" + username;
+                redisUtils.delete(redisKey);
+            } catch (Exception e) {
+                // 忽略解析异常，继续执行登出
+            }
+        }
+        return Result.success(null, "登出成功");
     }
 
 }
