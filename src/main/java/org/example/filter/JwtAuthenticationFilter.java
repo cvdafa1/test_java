@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.config.SecurityProperties;
 import org.example.response.Result;
 import org.example.utils.JwtUtils;
 import org.example.utils.RedisUtils;
@@ -32,6 +33,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtUtils jwtUtils;
     private final RedisUtils redisUtils;
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
+    private final SecurityProperties securityProperties;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -117,7 +119,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
      * 判断是否为公开路径
      */
     private boolean isPublicPath(String requestPath) {
-        List<String> paths = Arrays.asList("/swagger-ui/**", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**", "/auth/login");
+        List<String> paths = securityProperties.getPermitAll();
         if (paths == null) {
             return false;
         }

@@ -42,3 +42,11 @@ app:
   version: 1.0.0
   upload-dir: "D:/upload/"
 
+
+security:
+  permit-all:
+    - /swagger-ui/**
+    - /v3/api-docs/**
+    - /swagger-resources/**
+    - /webjars/**
+    - /auth/login
