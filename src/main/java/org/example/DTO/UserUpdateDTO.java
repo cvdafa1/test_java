@@ -25,7 +25,7 @@ public class UserUpdateDTO {
     private String userNo;
 
     @Schema(description = "新密码（明文，不传或传空表示不修改）", example = "")
-    @Size(min = 6, max = 64, message = "密码长度需在 6-64 之间")
+    @Pattern(regexp = "^$|^.{6,64}$", message = "密码长度需在 6-64 之间（留空表示不修改）")
     private String password;
 
     @Schema(description = "昵称", example = "张三")
