@@ -51,7 +51,7 @@ public class UploadFileService {
         String suffix = "";
         if (originalName != null && originalName.contains(".")) {
             suffix = originalName.substring(originalName.lastIndexOf(".")).toLowerCase();
-            if (!List.of(".jpg", ".png", ".pdf", ".json").contains(suffix)) {
+            if (!appProperties.getUploadAllowed().contains(suffix)) {
                 throw new BusinessException(500, "不支持的文件类型");
             }
         } else {

@@ -41,6 +41,11 @@ app:
   name: HelloBoot
   version: 1.0.0
   upload-dir: "D:/upload/"
+  upload-allowed:
+    - .jpg
+    - .png
+    - .pdf
+    - .json
   # RestClient 通用配置（对应 HttpProperties）
   http:
     base-url: "http://localhost:8099/api"   # 第三方服务基础 URL，留空则按完整 URL 调用
