@@ -6,6 +6,7 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 通用响应对象
@@ -40,6 +41,8 @@ public class Result<T> implements Serializable {
      * 时间戳
      */
     private long timestamp;
+
+    private List<FieldError> errors; // 校验错误列表（失败时返回）
 
     /**
      * 构造方法
@@ -138,4 +141,26 @@ public class Result<T> implements Serializable {
         return result;
     }
 
+
+
+    // 校验错误
+    public static <T> Result<T> validationError(List<FieldError> errors) {
+        Result<T> response = new Result<>();
+        response.setCode(400);
+        response.setMessage("参数校验失败");
+        response.setErrors(errors);
+        return response;
+    }
+
+    // 内部类：字段级错误详情
+    @Data
+    public static class FieldError {
+        private String field;   // 字段名
+        private String message; // 错误信息
+
+        public FieldError(String field, String message) {
+            this.field = field;
+            this.message = message;
+        }
+    }
 }
